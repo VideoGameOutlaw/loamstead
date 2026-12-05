@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - name: Format
+        run: cargo fmt -- --check
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Clippy (wasm)
+        run: cargo clippy --lib --target wasm32-unknown-unknown -- -D warnings
+      - name: Test
+        run: cargo test
+      - name: Planted bugs are caught
+        run: sh scripts/planted-bugs.sh
+      - name: CLI round trip
+        run: |
+          cargo run --release -- gen --dataset roads --n 5000 > roads.csv
+          cargo run --release -- build roads.csv --method hilbert -o roads.ls
+          cargo run --release -- query roads.ls --window 0.4,0.4,0.6,0.6 | wc -l
+          cargo run --release -- query roads.ls --knn 0.5,0.5,5
+      - name: Quick benchmark
+        run: cargo run --release -- bench --n 5000 --queries 100 > /dev/null

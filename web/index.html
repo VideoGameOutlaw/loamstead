@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loamstead: R-tree explorer</title>
+<meta name="description" content="Watch an R*-tree, an STR-packed tree and a Hilbert-packed tree answer window and nearest-neighbour queries, running in WebAssembly.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Loamstead</h1>
+    <p class="lede">An R-tree library in Rust, running here as WebAssembly. Draw a query window or click for nearest neighbours and see which nodes the search opens.</p>
+  </header>
+
+  <section class="controls" aria-label="Controls">
+    <label>Tree
+      <select id="tree" aria-label="Tree">
+        <option value="0">R*-tree (inserted)</option>
+        <option value="1">STR packed</option>
+        <option value="2">Hilbert packed</option>
+      </select>
+    </label>
+    <label>Data
+      <select id="dataset" aria-label="Data">
+        <option value="0">Uniform</option>
+        <option value="1" selected>Clustered</option>
+        <option value="2">Skewed</option>
+        <option value="3">Road network</option>
+      </select>
+    </label>
+    <label>Points
+      <select id="count" aria-label="Points">
+        <option>100</option>
+        <option selected>600</option>
+        <option>2000</option>
+        <option>8000</option>
+      </select>
+    </label>
+    <label>Fanout
+      <select id="fanout" aria-label="Fanout">
+        <option>4</option>
+        <option selected>8</option>
+        <option>16</option>
+        <option>32</option>
+      </select>
+    </label>
+  </section>
+
+  <div class="modes" role="group" aria-label="Mode">
+    <button type="button" data-mode="window" aria-pressed="true">Window</button>
+    <button type="button" data-mode="knn" aria-pressed="false">k-NN</button>
+    <button type="button" data-mode="add" aria-pressed="false">Add points</button>
+    <label class="k">k <input id="k" type="number" min="1" max="50" value="8" aria-label="k"></label>
+  </div>
+
+  <div class="stage">
+    <canvas id="view" aria-label="Tree view" role="img"></canvas>
+  </div>
+  <p id="status" class="status" aria-live="polite">Loading…</p>
+  <div class="legend" id="legend" aria-label="Levels"></div>
+
+  <section class="compare" aria-labelledby="cmp-title">
+    <h2 id="cmp-title">Node accesses, same points</h2>
+    <p class="note">Mean nodes opened over 400 random square windows and 400 random 10-NN searches.</p>
+    <label class="slider">Window side <span id="side-label">0.10</span>
+      <input id="side" type="range" min="0.01" max="0.5" step="0.01" value="0.1" aria-label="Window side">
+    </label>
+    <div class="table-wrap">
+      <table id="cmp">
+        <thead><tr><th scope="col">Tree</th><th scope="col">Height</th><th scope="col">Nodes</th><th scope="col">Window</th><th scope="col">10-NN</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <p>Source, tests and benchmarks: <a href="https://github.com/VideoGameOutlaw/loamstead">github.com/VideoGameOutlaw/loamstead</a>. Built by Claude Opus 5.5 as an experiment.</p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

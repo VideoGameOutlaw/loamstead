@@ -1,0 +1,25 @@
+[package]
+name = "loamstead"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.94"
+description = "Dependency-free spatial indexes: R-tree family, grid and k-d tree, with a paged copy-on-write file format"
+license = "MIT"
+repository = "https://github.com/VideoGameOutlaw/loamstead"
+readme = "README.md"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "loamstead"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+debug = false
+
+[profile.test]
+opt-level = 2
